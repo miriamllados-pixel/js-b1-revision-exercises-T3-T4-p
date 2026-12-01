@@ -92,17 +92,116 @@ i l'ús de blocs then() a JavaScript:
 
 //1 modifyPageNumberInput
     function modifyPageNumberInput(){
-        //Put your code here
+      function modifyPageNumberInput() {
+    const input = document.getElementById("pageNumber");
+
+    input.addEventListener("change", function() {
+        fetchSWAPIPeople(input.value);
+    });
+}
     }
 
     //2 fetchSWAPIPeople
     function fetchSWAPIPeople(pageNumber) {
-        //Put your code here
+      function fetchSWAPIPeople(pageNumber) {
+
+    const form = document.getElementById("myContent");
+    const loader = document.getElementById("loader");
+    const loadingText = loader.querySelector(".loading-text");
+
+    // Ocultar el formulario
+    form.classList.add("hidden");
+
+    // Mostrar el cargador
+    loader.classList.remove("hidden");
+
+    // Modificar el texto del cargador
+    loadingText.textContent = "loading...";
+
+    // Realizar la petición GET a la API
+    return fetch("https://swapi.dev/api/people/?page=" + pageNumber, {
+        method: "GET"
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Error en la petición");
+        }
+
+        return response.json();
+    })
+    .then(data => {
+
+        // Guardar los datos en localStorage
+        localStorage.setItem(
+            "swapi_" + pageNumber,
+            JSON.stringify(data)
+        );
+
+        // Eliminar el SELECT anterior si existe
+        const oldSelect = document.getElementById("peopleSelect");
+
+        if (oldSelect) {
+            oldSelect.remove();
+        }
+
+        // Crear un nuevo SELECT
+        const select = document.createElement("select");
+        select.id = "peopleSelect";
+
+        // Recorrer los personajes
+        data.results.forEach(person => {
+
+            const option = document.createElement("option");
+
+            option.textContent = person.name;
+            option.value = person.url;
+
+            select.appendChild(option);
+        });
+
+        // Añadir el SELECT al formulario
+        form.appendChild(select);
+
+        // Ocultar el cargador
+        loader.classList.add("hidden");
+
+        // Mostrar el formulario
+        form.classList.remove("hidden");
+
+        // Modificar el ACTION del formulario
+        select.addEventListener("change", function() {
+            form.action = select.value;
+        });
+
+        // Ejecutar el evento change inicialmente
+        select.dispatchEvent(new Event("change"));
+
+    })
+    .catch(error => {
+        console.log(error);
+
+        loader.classList.add("hidden");
+        form.classList.remove("hidden");
+
+        alert("Error al obtener los personajes");
+    });
+}
     }
 
     // 3 modifySendFormButton
     function modifySendFormButton(){
-        //Put your code here
+       function modifySendFormButton() {
+
+    const button = document.getElementById("sendForm");
+    const form = document.getElementById("myContent");
+
+    button.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        window.open(form.action, "_blank");
+    });
+}
     }
 /**
  *  Do not modify this DOMContentLoaded script
